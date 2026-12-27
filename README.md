@@ -118,6 +118,8 @@ You can also sign up with your own login, new accounts always get the `user` rol
 | `npm run lint`      | ESLint                                                        |
 | `npm run typecheck` | TypeScript                                                    |
 
+Every `git push` runs lint, typecheck and tests first and stops if something fails. GitHub Actions runs the same checks and e2e after the push.
+
 Tests download their own MongoDB on the first run and never touch your database. Playwright needs browsers, install them once:
 
 ```bash
