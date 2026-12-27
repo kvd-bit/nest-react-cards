@@ -1,0 +1,87 @@
+.item,
+.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.item {
+  margin-bottom: 20px;
+}
+
+.card {
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgb(23 35 46 / 14%),
+    0 8px 18px -10px rgb(23 35 46 / 30%);
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  align-self: end;
+  margin: 14px 16px 8px;
+  font-size: 18px;
+  font-weight: 680;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.text {
+  --line: 24px;
+
+  display: -webkit-box;
+  overflow: hidden;
+  height: calc(var(--line) * 5 + 2px);
+  padding: 0 16px;
+  border-top: 2px solid var(--rule-red);
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--line) - 1px),
+    var(--rule-blue) calc(var(--line) - 1px) var(--line)
+  );
+  font-size: 15px;
+  line-height: var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 6px 16px;
+
+  time {
+    margin-right: auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+
+.star:hover,
+.favorite {
+  color: var(--star);
+}
+
+.favorite svg {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.2;
+    transform: translateY(40px) rotate(-1.5deg);
+  }
+}

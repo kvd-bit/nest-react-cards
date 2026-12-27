@@ -1,0 +1,73 @@
+@layer reset, antd;
+
+:root {
+  --font: 'Roboto Flex Variable', system-ui, sans-serif;
+  --ink: #17232e;
+  --muted: #4d5c69;
+  --desk: #dde5e9;
+  --paper: #fff;
+  --rule-red: #e5484d;
+  --rule-blue: #cfe0ee;
+  --star: #b87500;
+  --gutter: clamp(16px, 4vw, 48px);
+  --header-height: 56px;
+}
+
+@layer reset {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font: 16px/1.5 var(--font);
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+/* keeps the page clickable while a transition is running */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* the modal grows from a card and would stay under the cards that follow it */
+::view-transition-group(.modal) {
+  z-index: 1;
+}
+
+::view-transition-new(.card):only-child {
+  animation: card-in 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+::view-transition-old(.card):only-child {
+  animation: card-in 0.18s ease-in reverse both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,16 @@
+.content {
+  padding: 4px var(--gutter) 48px;
+}
+
+.total {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}

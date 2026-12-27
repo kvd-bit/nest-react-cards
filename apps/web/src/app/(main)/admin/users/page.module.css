@@ -1,0 +1,9 @@
+.page {
+  padding: 12px var(--gutter) 48px;
+}
+
+.title {
+  margin-bottom: 16px;
+  font-size: 24px;
+  font-weight: 680;
+}

@@ -1,0 +1,18 @@
+.mask {
+  view-transition-name: modal-mask;
+}
+
+.container {
+  border-top: 4px solid var(--rule-red);
+}
+
+.count {
+  bottom: -21px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+/* leaves room for the counter */
+.footer {
+  margin-top: 32px;
+}
