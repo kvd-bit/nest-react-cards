@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { expect, login, loginAsAdmin, test } from './utils';
+import { expect, login, loginAsAdmin, test, waitForScripts } from './utils';
 
 test('guests are sent to the login page', async ({ page }) => {
   await page.goto('/');
@@ -14,6 +14,7 @@ test('sign up, log out, log in with a wrong password', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('link', { name: 'Sign up' }).click();
   await page.waitForURL('/register');
+  await waitForScripts(page);
 
   await page.getByLabel('Login').fill(name);
   await page.getByLabel('Password').fill('short');
@@ -26,6 +27,7 @@ test('sign up, log out, log in with a wrong password', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Log out' }).click();
   await page.waitForURL('/login');
+  await waitForScripts(page);
 
   await page.getByLabel('Login').fill(name);
   await page.getByLabel('Password').fill('password-2');

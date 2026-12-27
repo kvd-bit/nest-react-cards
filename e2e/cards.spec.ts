@@ -1,4 +1,4 @@
-import { card, expect, login, test } from './utils';
+import { card, confirmDelete, expect, login, test } from './utils';
 
 test('add, edit and delete a card', async ({ page, createCards }) => {
   await createCards();
@@ -18,7 +18,7 @@ test('add, edit and delete a card', async ({ page, createCards }) => {
   await expect(page.getByRole('button', { name: 'Edit "Coffee"' })).toBeFocused();
 
   await page.getByRole('button', { name: 'Delete "Coffee"' }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirmDelete(page);
   await expect(page.getByText('No cards yet')).toBeVisible();
 
   await page.reload();
@@ -91,7 +91,7 @@ test('the counter is right when a found card is not loaded in the full list', as
   await search.fill('Card 0');
   await expect(page).toHaveURL('/?search=Card+0');
   await page.getByRole('button', { name: 'Delete "Card 0"' }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirmDelete(page);
   await expect(card(page, 'Card 0')).toBeHidden();
   await search.fill('');
   await expect(page.getByText('25 cards')).toBeVisible();

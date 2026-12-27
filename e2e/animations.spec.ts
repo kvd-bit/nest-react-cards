@@ -1,4 +1,4 @@
-import { card, expect, login, test } from './utils';
+import { card, confirmDelete, expect, login, test } from './utils';
 
 test('cards appear and the header shrinks on scroll', async ({ page }) => {
   await login(page, 'user', 'user12345');
@@ -9,11 +9,9 @@ test('cards appear and the header shrinks on scroll', async ({ page }) => {
       .getByRole('article')
       .evaluateAll((cards) => cards.map((element) => Number(getComputedStyle(element).opacity)));
 
-  expect(await scale()).toBeCloseTo(1.7);
-  const initial = await opacity();
-
-  expect(initial[0]).toBe(1);
-  expect(Math.min(...initial)).toBeLessThan(1);
+  await expect.poll(scale).toBeCloseTo(1.7);
+  await expect.poll(async () => Math.min(...(await opacity()))).toBeLessThan(1);
+  expect((await opacity())[0]).toBe(1);
 
   await page.mouse.wheel(0, 600);
   await expect.poll(scale).toBeCloseTo(1);
@@ -75,7 +73,7 @@ test('a deleted card shrinks', async ({ page, createCards }) => {
   });
 
   await page.getByRole('button', { name: 'Delete "Tea"' }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirmDelete(page);
   await expect(page.locator('body')).toHaveAttribute('data-animated', 'card-in');
 });
 

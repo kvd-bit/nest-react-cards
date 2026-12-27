@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 
-import { card, expect, loginAsAdmin, test } from './utils';
+import { card, confirmDelete, expect, loginAsAdmin, test } from './utils';
 
 test('the back button does not bring a deleted card back', async ({ page }) => {
   const title = randomUUID();
@@ -14,7 +14,7 @@ test('the back button does not bring a deleted card back', async ({ page }) => {
   await page.reload();
 
   await page.getByRole('button', { name: `Delete "${title}"` }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirmDelete(page);
   await expect(card(page, title)).toBeHidden();
 
   await page.getByRole('link', { name: 'Users' }).click();

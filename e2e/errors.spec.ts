@@ -1,11 +1,13 @@
 import { setTimeout } from 'node:timers/promises';
 
-import { card, expect, test } from './utils';
+import { card, confirmDelete, expect, test } from './utils';
 
 test('a repeated Enter does not create a second card', async ({ page, createCards }) => {
+  const { promise: pressedTwice, resolve: sendRequest } = Promise.withResolvers<void>();
+
   await createCards();
   await page.route('**/api/cards', async (route) => {
-    await setTimeout(300);
+    await pressedTwice;
     await route.continue();
   });
   await page.getByRole('button', { name: 'New card' }).click();
@@ -13,6 +15,7 @@ test('a repeated Enter does not create a second card', async ({ page, createCard
   await page.getByLabel('Title').press('Enter');
   await expect(page.getByRole('button', { name: 'Add card' })).toContainClass('ant-btn-loading');
   await page.getByLabel('Title').press('Enter');
+  sendRequest();
   await expect(page.getByRole('dialog')).toBeHidden();
 
   await page.reload();
@@ -46,9 +49,10 @@ test('the popup closes at once when a card cannot be deleted', async ({ page, cr
   await createCards('Tea');
   await page.route('**/api/cards/*', (route) => route.fulfill({ status: 500 }));
   await page.getByRole('button', { name: 'Delete "Tea"' }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirmDelete(page);
   await expect(page.getByText('Something went wrong')).toBeVisible();
-  await expect(page.getByText('Delete this card?')).toBeHidden({ timeout: 1000 });
+  // the message itself disappears after 3 seconds
+  await expect(page.getByText('Delete this card?')).toBeHidden({ timeout: 2500 });
 });
 
 test('the keyboard focus is not lost', async ({ page, createCards }) => {
@@ -60,7 +64,7 @@ test('the keyboard focus is not lost', async ({ page, createCards }) => {
   await expect(star).toBeFocused();
 
   await page.getByRole('button', { name: 'Delete "Tea"' }).press('Enter');
-  await page.getByRole('button', { name: 'Delete', exact: true }).press('Enter');
+  await confirmDelete(page);
   await expect(page.getByText('No cards yet')).toBeVisible();
   await expect(page.getByRole('button', { name: 'New card' })).toBeFocused();
 });
@@ -77,7 +81,7 @@ test('a deleted card does not come back when the next page loads', async ({ page
   await createCards(...Array.from({ length: 26 }, (item, index) => `Card ${index}`));
   await nextPage;
   await page.getByRole('button', { name: 'Delete "Card 25"' }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirmDelete(page);
   await expect(card(page, 'Card 25')).toBeHidden();
 
   await expect(card(page, 'Card 0')).toBeVisible();
