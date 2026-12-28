@@ -8,6 +8,7 @@ import {
 
 import { API_URL } from '@/lib/config';
 import type {
+  IAssistantAnswer,
   ICard,
   ICardFields,
   ICardFilters,
@@ -82,6 +83,9 @@ export const api = createApi({
     }),
     getUsers: build.query<IUsersPage, number>({
       query: (page) => ({ url: 'users', params: { page } }),
+    }),
+    askAssistant: build.mutation<IAssistantAnswer, string>({
+      query: (question) => ({ url: 'assistant', method: 'POST', body: { question } }),
     }),
   }),
 });

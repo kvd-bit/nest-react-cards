@@ -1,8 +1,8 @@
 # Cardfile
 
-A personal board of todo-like cards: add, edit, delete, star and search them. Every user sees only their own cards, an admin also has a page with the list of users.
+A personal board of todo-like cards: add, edit, delete, star and search them. Every user sees only their own cards, an admin also has a page with the list of users. An assistant answers questions about how the site works.
 
-**Stack:** Next.js (App Router, SSR), React with React Compiler, Redux Toolkit, Ant Design, CSS Modules, Nest.js, MongoDB, Vitest, Playwright.
+**Stack:** Next.js (App Router, SSR), React with React Compiler, Redux Toolkit, Ant Design, CSS Modules, Nest.js, MongoDB, Gemini API, Vitest, Playwright.
 
 ## Browsers
 
@@ -130,14 +130,15 @@ Stop `npm run dev` before `npm run e2e`: both write to `apps/api/dist`.
 
 ## Settings
 
-Everything works without any settings. They are environment variables:
+Everything except the assistant works without any settings. They are environment variables, those of the API can also be written to `apps/api/.env`:
 
 | Variable          | App | Default                           | Purpose                                             |
 | ----------------- | --- | --------------------------------- | --------------------------------------------------- |
 | `MONGO_URI`       | api | `mongodb://127.0.0.1:27017/cards` | Database address                                    |
 | `PORT`            | api | `4000`                            | API port                                            |
 | `JWT_SECRET`      | api | a development value               | Session signing key, required in production         |
-| `AUTH_RATE_LIMIT` | api | `10`                              | Login and sign-up attempts per minute from one IP   |
+| `AUTH_RATE_LIMIT` | api | `10`                              | Logins, sign-ups, questions per minute from one IP  |
+| `GEMINI_API_KEY`  | api | -                                 | Key for the [assistant](#assistant)                 |
 | `API_URL`         | web | `http://127.0.0.1:4000`           | API address for the Next.js server                  |
 
 With `NODE_ENV=production` the API does not create demo users and sends the session cookie only over HTTPS. Put the site behind a reverse proxy that sets `X-Forwarded-For`, otherwise the attempts limit can be bypassed with a fake header. To make someone an admin, change the role in the database:
@@ -146,6 +147,26 @@ With `NODE_ENV=production` the API does not create demo users and sends the sess
 mongosh cards --eval 'db.users.updateOne({ login: "somebody" }, { $set: { role: "admin" } })'
 ```
 
+## Assistant
+
+The round button in the corner opens a chat that explains what the site is for, how to use it and what the `user` and `admin` roles can do. To turn it on, create a key in [Google AI Studio](https://aistudio.google.com/apikey), write it to `apps/api/.env` and restart the project:
+
+```text
+GEMINI_API_KEY=your-key
+```
+
+Git ignores this file. Without a key the rest of the site works as usual.
+
+It is a small RAG (retrieval-augmented generation):
+
+1. On the first question the API splits [`apps/api/docs/site.md`](apps/api/docs/site.md) into sections and gets a vector for each one from `gemini-embedding-2`. The vectors stay in memory until the API restarts.
+2. The question becomes a vector too, and the API picks the 4 closest sections.
+3. `gemini-3.5-flash-lite` answers using only these sections and the role of the user.
+
+When the site changes, update `apps/api/docs/site.md`: the assistant knows nothing else. Every `## ` heading starts a new section.
+
+Google receives the question, the role and the sections, but not the cards or the login. On the free tier it may use this data to improve its products. The assistant does not remember previous questions.
+
 ## Structure
 
 ```text
@@ -153,6 +174,8 @@ apps/api          Nest.js
   src/auth        login, registration, session cookie, access guard
   src/cards       cards: search, favorites, pagination
   src/users       users and their list for the admin
+  src/assistant   answers questions about the site with Gemini
+  docs/site.md    what the assistant knows about the site
   src/seed        demo users and cards
 apps/web          Next.js
   src/app         pages: check the session and load data on the server

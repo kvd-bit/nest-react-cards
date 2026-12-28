@@ -1,0 +1,34 @@
+/* low enough not to cover the buttons of the last card */
+.button {
+  inset-block-end: 12px;
+  view-transition-name: assistant;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.exchange {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.question,
+.answer {
+  max-width: 90%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.question {
+  justify-self: end;
+  background: var(--rule-blue);
+}
+
+.answer {
+  background: var(--desk);
+}

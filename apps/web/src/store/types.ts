@@ -35,6 +35,10 @@ export interface ICardsPage {
   nextCursor: string | null;
 }
 
+export interface IAssistantAnswer {
+  answer: string;
+}
+
 export interface IUserRow extends IProfile {
   createdAt: string;
   cardsCount: number;
